@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أسئلة التاريخ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #006C35;
+            --primary-dark: #004d25;
+            --primary-light: #e6f4ec;
+            --accent: #C5A059;
+            --accent-light: #fbf7ee;
+            --bg: #f4f7f5;
+            --card: #ffffff;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --border: #e5e7eb;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Tajawal', sans-serif; background-color: var(--bg); color: var(--text); line-height: 1.8; }
+        header { background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: #fff; padding: 2.25rem 1.25rem 1.75rem; text-align: center; border-bottom: 4px solid var(--accent); }
+        header h1 { font-size: 2.1rem; font-weight: 800; margin-bottom: 0.35rem; }
+        header p { color: #d1fae5; font-size: 0.98rem; }
+        .container { max-width: 900px; margin: 1.75rem auto; padding: 0 1rem 3rem; }
+        .share-bar { display: flex; justify-content: flex-end; margin-bottom: 1.25rem; }
+        .btn { border: none; border-radius: 9px; padding: 0.55rem 1rem; font-family: inherit; font-size: 0.92rem; font-weight: 700; cursor: pointer; }
+        .btn-accent { background: var(--accent); color: #fff; }
+        .btn-light { background: var(--primary-light); color: var(--primary-dark); }
+        .section-card { background: var(--card); border-radius: 16px; padding: 1.65rem; margin-bottom: 1.5rem; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04); border-top: 5px solid var(--primary); }
+        .section-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.65rem; margin-bottom: 1.1rem; padding-bottom: 0.7rem; border-bottom: 2px solid var(--primary-light); }
+        .section-title { font-size: 1.28rem; font-weight: 800; color: var(--primary-dark); }
+        .section-actions { display: flex; gap: 0.45rem; align-items: center; }
+        .badge { background: var(--primary-light); color: var(--primary-dark); font-size: 0.8rem; font-weight: 700; padding: 0.22rem 0.7rem; border-radius: 999px; }
+        .badge-latest { background: var(--accent); color: #fff; }
+        .section-body.collapsed { display: none; }
+        .qa-item { background: #f9fafb; border: 1px solid var(--border); border-right: 4px solid var(--primary); border-radius: 10px; padding: 0.95rem 1.1rem; margin-bottom: 0.85rem; }
+        .qa-item:last-child { margin-bottom: 0; }
+        .question { font-weight: 700; color: var(--primary-dark); margin-bottom: 0.35rem; }
+        .answer { color: #374151; white-space: pre-line; }
+        .timeline { border-right: 3px solid var(--accent); padding-right: 1.2rem; margin: 0.85rem 0 1.1rem; }
+        .timeline-item { position: relative; margin-bottom: 0.65rem; background: #f9fafb; padding: 0.6rem 0.95rem; border-radius: 8px; border: 1px solid var(--border); }
+        .timeline-item::before { content: ''; position: absolute; right: -1.6rem; top: 50%; transform: translateY(-50%); width: 11px; height: 11px; background: var(--primary); border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 2px var(--accent); }
+        .note-box { background: var(--accent-light); border: 1px solid var(--accent); border-radius: 10px; padding: 0.85rem 1.05rem; margin-top: 0.9rem; color: #5c4314; }
+        .options-list { list-style: none; margin-top: 0.55rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.45rem; }
+        .option { background: #fff; border: 1px solid var(--border); padding: 0.42rem 0.7rem; border-radius: 8px; font-size: 0.93rem; }
+        .option.correct { background: var(--primary-light); border-color: var(--primary); color: var(--primary-dark); font-weight: 700; }
+        .signature { display: inline-block; margin-top: 0.9rem; background: var(--primary-light); color: var(--primary-dark); padding: 0.3rem 0.85rem; border-radius: 8px; font-weight: 700; font-size: 0.9rem; }
+        .table-wrap { overflow-x: auto; margin: 0.5rem 0 0.85rem; }
+        table { width: 100%; border-collapse: collapse; background: #fff; font-size: 0.92rem; }
+        th, td { border: 1px solid var(--border); padding: 0.55rem 0.7rem; text-align: right; }
+        th { background: var(--primary-light); color: var(--primary-dark); font-weight: 800; }
+        tr:nth-child(even) td { background: #f9fafb; }
+        .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--primary-dark); color: #fff; padding: 0.65rem 1.25rem; border-radius: 999px; font-weight: 700; font-size: 0.9rem; opacity: 0; pointer-events: none; transition: opacity 0.25s; z-index: 999; }
+        .toast.show { opacity: 1; }
+        footer { text-align: center; color: var(--muted); font-size: 0.9rem; padding: 1rem; }
+    </style>
+</head>
+<body>
+<header>
+    <h1>أسئلة التاريخ</h1>
+    <p>مرتبة من الأحدث في الأعلى إلى الأقدم في الأسفل (8 فقرات) — نسخة عرض ومشاركة</p>
+</header>
+<main class="container">
+    <div class="share-bar">
+        <button class="btn btn-accent" id="shareBtn" type="button">مشاركة رابط الموقع</button>
+    </div>
+    
+    <section class="section-card">
+        <div class="section-header">
+            <h2 class="section-title">أهمية الدرعية ومعارك الدولتين السعوديتين الأولى والثانية وأئمة الثانية</h2>
+            <div class="section-actions"><span class="badge badge-latest">الأحدث</span><button class="btn btn-light toggle-btn" type="button">طي / فتح</button></div>
+        </div>
+        <div class="section-body">
+    <div class="qa-item">
+        <div class="question">أولاً: الأهمية الجغرافية للدرعية</div>
+        <div class="answer">
+            <ul style="padding-right:1.25rem;">
+                <li><strong>وقوعها على وادي حنيفة:</strong> وفر لها الحماية الطبيعية بفضل التضاريس والجبال المحيطة، إضافة إلى توفر المياه العذبة والأراضي الخصبة على ضفتي الوادي.</li>
+                <li><strong>الموقع المتوسط في نجد:</strong> منحها قدرة على التواصل والربط بين مختلف البلدات والقبائل المجاورة، مما سهل قيادتها وإدارتها للجزيرة العربية.</li>
+                <li><strong>التضاريس الدفاعية:</strong> جعلت شعابها ووديانها من الدرعية حصناً طبيعياً يصعب على الحملات المعتدية اقتحامه.</li>
+            </ul>
+        </div>
+    </div>
+    <div class="qa-item">
+        <div class="question">ثانياً: الأهمية الاقتصادية للدرعية</div>
+        <div class="answer">
+            <ul style="padding-right:1.25rem;">
+                <li><strong>ملتقى طرق التجارة والحج:</strong> وقعت على شبكة من أقدم الطرق القافلية التي تربط شرق الجزيرة العربية بغربها وشمالها بجنوبها، مما جعلها محطة استراحة وتبادل تجاري وفرض رسوم وتأمين الطرق.</li>
+                <li><strong>الازدهار الزراعي:</strong> ساهمت وفرة الآبار والمياه الجوفية في وادي حنيفة في زراعة النخيل والمحاصيل الأساسية، مما حقق لها اكتفاءً غذائياً واستقراراً تموينياً.</li>
+                <li><strong>أسواق تجارية نشطة:</strong> أصبحت أسواق الدرعية (مثل سوق الموسم) مراكز اقتصادية كبرى للبيع والشراء وتبادل البضائع بين الحضر والبادية.</li>
+                <li><strong>تأمين القوافل:</strong> وفرت الدرعية الحماية للقوافل التجارية وحجاج بيت الله الحرام مقابل تحالفات واعتمادات مالية غذت الخزينة العامة للدولة.</li>
+            </ul>
+        </div>
+    </div>
+    <div class="qa-item">
+        <div class="question">معارك الدولة السعودية الأولى (1139–1233هـ / 1727–1818م)</div>
+        <div class="answer">
+            <p style="margin-bottom:0.5rem;"><strong>مؤسسها:</strong> الإمام محمد بن سعود. مرت الدولة السعودية الأولى بمراحل التأسيس والتوسع والدفاع عن أراضيها، ثم انتهت بعد الحملة العثمانية التي قادها إبراهيم باشا.</p>
+            <h4 style="color:var(--primary-dark); margin:0.6rem 0 0.35rem;">أبرز المعارك والوقائع في الدولة السعودية الأولى</h4>
+            <div class="table-wrap"><table><thead><tr><th>المعركة أو الواقعة</th><th>السنة الهجرية</th><th>النتيجة أو الأهمية</th></tr></thead><tbody><tr><td>وقعة العبيد</td><td>1159هـ</td><td>مقتل فيصل وسعود ابني الإمام محمد بن سعود</td></tr><tr><td>وقعة البنية</td><td>1161هـ</td><td>من مواجهات التوسع حول الرياض</td></tr><tr><td>وقعة الخريزة</td><td>1161هـ</td><td>مواجهة حول الرياض</td></tr><tr><td>وقعة البطين</td><td>1161هـ</td><td>مواجهة في ثرمداء</td></tr><tr><td>وقعة الحبونية</td><td>1162هـ</td><td>مواجهة في الرياض</td></tr><tr><td>وقعة البطحاء</td><td>1163هـ</td><td>مواجهة في الرياض</td></tr><tr><td>وقعة الغفيلي</td><td>1168هـ</td><td>مواجهة في ثرمداء</td></tr><tr><td>وقعة حريملاء</td><td>1168هـ</td><td>من معارك توحيد نجد</td></tr><tr><td>وقعة الرشا</td><td>1170هـ</td><td>مواجهة في منفوحة</td></tr><tr><td>وقعة القراين</td><td>1170هـ</td><td>مساندة أهالي شقراء</td></tr><tr><td>وقعة أم العصافير</td><td>1171هـ</td><td>مواجهة في منطقة الرياض</td></tr><tr><td>وقعة المجمعة</td><td>1173هـ</td><td>من معارك التوسع في نجد</td></tr><tr><td>وقعة الخرج والدلم ونعجان</td><td>1173هـ</td><td>مواجهات في منطقة الخرج</td></tr><tr><td>وقعة الأحساء</td><td>1176هـ</td><td>من المواجهات المبكرة في شرق الجزيرة</td></tr><tr><td>وقعة الحاير</td><td>1178هـ</td><td>مواجهة جنوب الرياض</td></tr></tbody></table></div>
+            <p style="font-size:0.9rem; color:var(--muted); margin-bottom:0.75rem;">هذه الوقائع من القائمة التاريخية المستندة إلى تاريخ ابن بشر ودارة الملك عبدالعزيز.</p>
+            <h4 style="color:var(--primary-dark); margin:0.6rem 0 0.35rem;">معارك الدفاع عن الدولة السعودية الأولى</h4>
+            <div class="table-wrap"><table><thead><tr><th>المعركة</th><th>السنة الهجرية</th><th>النتيجة</th></tr></thead><tbody><tr><td>وادي الصفراء</td><td>1226هـ</td><td>انتصار القوات السعودية على قوات طوسون باشا</td></tr><tr><td>تربة</td><td>1228هـ</td><td>انتصار المدافعين السعوديين وبرز دور غالية البقمية</td></tr><tr><td>معارك عسير وزهران</td><td>1228–1230هـ</td><td>مقاومة سعودية قوية للحملات العثمانية</td></tr><tr><td>بسل</td><td>1230هـ</td><td>انتصار قوات محمد علي باشا وتراجع النفوذ السعودي في الحجاز</td></tr><tr><td>الرس في القصيم</td><td>1232هـ</td><td>صمود أهل الرس وانتهاء الحصار بالصلح</td></tr><tr><td>ضرما</td><td>1233هـ</td><td>مقاومة شديدة انتهت بدخول قوات إبراهيم باشا</td></tr><tr><td>الدرعية</td><td>1233هـ</td><td>سقوط العاصمة وانتهاء الدولة السعودية الأولى</td></tr></tbody></table></div>
+            <div class="note-box">ومن المعارك التي وقعت خلال حصار الدرعية: معركة النار، والمغيصيبي، والحريقة، وغبيراء، وسمحة.</div>
+        </div>
+    </div>
+    <div class="qa-item">
+        <div class="question">ثانياً: معارك الدولة السعودية الثانية (1240–1309هـ / 1824–1891م)</div>
+        <div class="answer">
+            <p style="margin-bottom:0.5rem;"><strong>مؤسسها:</strong> الإمام تركي بن عبدالله بن محمد بن سعود — <strong>عاصمتها:</strong> الرياض.</p>
+            <div class="table-wrap"><table><thead><tr><th>المعركة أو الحدث العسكري</th><th>السنة الهجرية</th><th>النتيجة أو الأهمية</th></tr></thead><tbody><tr><td>استرداد الرياض</td><td>1240هـ</td><td>نجاح الإمام تركي بن عبدالله في استعادة الحكم وتأسيس الدولة الثانية</td></tr><tr><td>معركة السبية</td><td>1245هـ</td><td>انتصار الإمام تركي بن عبدالله على بني خالد</td></tr><tr><td>معركة الحلوة</td><td>1253هـ</td><td>انتصار أهل الحلوة وحلفائهم على القوات العثمانية وحلفائها</td></tr><tr><td>حملة خورشيد باشا</td><td>1254هـ</td><td>أسر الإمام فيصل بن تركي ونقله إلى مصر</td></tr><tr><td>معركة جودة</td><td>1287هـ</td><td>انتصار الأمير سعود بن فيصل على قوات أخيه عبدالله</td></tr><tr><td>معركة أم العصافير</td><td>1301هـ</td><td>انتصار محمد بن رشيد على قوات الإمام عبدالله بن فيصل وحلفائه</td></tr><tr><td>معركة المليداء</td><td>1308هـ</td><td>انتصار محمد بن رشيد على قوات أهل القصيم وحلفائهم</td></tr><tr><td>وقعة حريملاء</td><td>1309هـ</td><td>هزيمة قوات الإمام عبدالرحمن بن فيصل وانتهاء الدولة السعودية الثانية</td></tr></tbody></table></div>
+            <p style="font-size:0.9rem; color:var(--muted);">هذه قائمة بأبرز المعارك والوقائع، وليست حصراً لكل المناوشات والحملات الصغيرة التي وقعت خلال الدولتين.</p>
+        </div>
+    </div>
+    <div class="qa-item">
+        <div class="question">أهم المعارك للحفظ والاختبارات والتفريق بين الأسماء المتشابهة</div>
+        <div class="answer">
+            <div class="table-wrap"><table><thead><tr><th>الدولة الأولى</th><th>الدولة الثانية</th></tr></thead><tbody><tr><td>وادي الصفراء 1226هـ</td><td>السبية 1245هـ</td></tr><tr><td>تربة 1228هـ</td><td>الحلوة 1253هـ</td></tr><tr><td>عسير وزهران 1228–1230هـ</td><td>جودة 1287هـ</td></tr><tr><td>بسل 1230هـ</td><td>أم العصافير 1301هـ</td></tr><tr><td>الرس 1232هـ</td><td>المليداء 1308هـ</td></tr><tr><td>الدرعية 1233هـ</td><td>حريملاء 1309هـ</td></tr></tbody></table></div>
+            <div class="note-box">
+                <strong>تنبيه مهم:</strong><br>
+                • <strong>السّبية:</strong> من معارك الدولة السعودية الثانية.<br>
+                • <strong>السّبلة:</strong> وقعت عام 1347هـ في عهد الملك عبدالعزيز، وليست من معارك الدولة الأولى أو الثانية.<br>
+                • <strong>أم العصافير:</strong> وردت وقعة بهذا الاسم في الدولة الأولى عام 1171هـ، ومعركة أخرى في الدولة الثانية عام 1301هـ.
+            </div>
+        </div>
+    </div>
+    <div class="qa-item">
+        <div class="question">أئمة الدولة السعودية الثانية (1824–1891م)</div>
+        <div class="answer">
+            <p style="margin-bottom:0.4rem;">قامت الدولة السعودية الثانية على يد الإمام تركي بن عبدالله آل سعود، وحكمها 8 أئمة (مع احتساب فترات حكم بعضهم غير المتصلة):</p>
+            <ol style="padding-right:1.35rem;">
+                <li>الإمام تركي بن عبدالله بن محمد آل سعود (مؤسس الدولة السعودية الثانية).</li>
+                <li>الإمام فيصل بن تركي آل سعود (حكم على فترتين).</li>
+                <li>الإمام مشاري بن عبدالرحمن آل سعود.</li>
+                <li>الإمام خالد بن سعود بن عبدالعزيز آل سعود.</li>
+                <li>الإمام عبدالله بن ثنيان بن إبراهيم آل سعود.</li>
+                <li>الإمام عبدالله بن فيصل بن تركي آل سعود (حكم على فترات متعددة).</li>
+                <li>الإمام سعود بن فيصل بن تركي آل سعود.</li>
+                <li>الإمام عبدالرحمن بن فيصل بن تركي آل سعود (آخر أئمة الدولة السعودية الثانية، ووالد الملك عبدالعزيز مؤسس المملكة العربية السعودية).</li>
+            </ol>
+        </div>
+    </div>
+    </div>
+    </section>
+    
+    <section class="section-card">
+        <div class="section-header">
+            <h2 class="section-title">استرداد الرياض وآثار الدولتين السعوديتين الأولى والثانية</h2>
+            <div class="section-actions"><span class="badge">الفقرة 7</span><button class="btn btn-light toggle-btn" type="button">طي / فتح</button></div>
+        </div>
+        <div class="section-body">
+    <p style="margin-bottom:0.75rem;">كان إجمالي عدد الرجال الذين كانوا برفقة الملك عبدالعزيز عند وصوله إلى ضلع الشقيب عشية استرداد الرياض (عام 1902م) 63 رجلاً، وقد قسّمهم كالتالي:</p>
+    <ul style="padding-right:1.25rem; margin-bottom:0.85rem;">
+        <li>23 رجلاً: أبقاهم في ضلع الشقيب لحراسة الإبل والمؤن وتأمين خط الرجعة.</li>
+        <li>40 رجلاً: تحركوا معه باتجاه الرياض، وقسّمهم إلى قسمين (30 رجلاً كقوة دعم، و10 رجال دخلوا معه لتسلل البيت واقتحام الموقف).</li>
+    </ul>
+    <div class="qa-item"><div class="answer">اسم والد الملك عبدالعزيز هو الإمام عبدالرحمن بن فيصل بن تركي بن عبدالله بن محمد بن سعود.</div></div>
+    <div class="qa-item"><div class="answer">استغرق الملك عبدالعزيز -رحمه الله- في الإعداد والتخطيط لتأسيس الدولة السعودية الثالثة ما يقارب سنتين إلى ثلاث سنوات (من عام 1316هـ / 1899م وحتى انطلاقه واسترداد الرياض عام 1319هـ / 1902م).</div></div>
+    <div class="qa-item">
+        <div class="question">الآثار التاريخية قبل الدولة السعودية الثالثة (1902م)</div>
+        <div class="answer">
+            <strong>1. آثار الدولة السعودية الأولى (1727–1818م):</strong>
+            <ul style="padding-right:1.2rem; margin:0.35rem 0 0.7rem;"><li>حي الطريف بالدرعية.</li><li>قصر سلوى.</li><li>بيت المال.</li><li>قصر الضيافة.</li><li>حمّام الطريف.</li></ul>
+            <strong>2. آثار الدولة السعودية الثانية (1824–1891م):</strong>
+            <ul style="padding-right:1.2rem; margin-top:0.35rem;"><li>قصر المصمك في الرياض.</li><li>بعض أسوار الرياض وبواباتها القديمة.</li></ul>
+        </div>
+    </div>
+    <div class="note-box">معلومة مهمة: قصر المصمك يعود إلى عهد الدولة السعودية الثانية، لكنه اشتهر باسترداد الملك عبدالعزيز للرياض عام 1902م، الذي مثّل بداية الدولة السعودية الثالثة.</div>
+    </div>
+    </section>
+    
+    <section class="section-card">
+        <div class="section-header">
+            <h2 class="section-title">مراحل توحيد المملكة العربية السعودية والخط الزمني</h2>
+            <div class="section-actions"><span class="badge">الفقرة 6</span><button class="btn btn-light toggle-btn" type="button">طي / فتح</button></div>
+        </div>
+        <div class="section-body">
+    <p style="margin-bottom:0.75rem;">وحّد الملك عبدالعزيز بن عبدالرحمن آل سعود المملكة العربية السعودية تدريجيًا، عن طريق المعارك والاتفاقيات ومبايعة الأهالي، واستمرت مراحل التوحيد من عام 1319هـ حتى 1351هـ.</p>
+    <div class="timeline"><div class="timeline-item"><strong>الرياض:</strong> عام 1319هـ (1902م).</div><div class="timeline-item"><strong>جنوب نجد:</strong> عام 1320هـ.</div><div class="timeline-item"><strong>الوشم وسدير والمحمل والشعيب:</strong> عام 1321هـ.</div><div class="timeline-item"><strong>القصيم:</strong> عام 1322هـ.</div><div class="timeline-item"><strong>الأحساء:</strong> عام 1331هـ.</div><div class="timeline-item"><strong>عسير:</strong> عام 1338هـ.</div><div class="timeline-item"><strong>حائل:</strong> عام 1340هـ.</div><div class="timeline-item"><strong>الحجاز (مكة والمدينة وجدة والطائف):</strong> اكتمل ضمه عام 1344هـ.</div><div class="timeline-item"><strong>جازان:</strong> عام 1349هـ.</div></div>
+    <div class="qa-item"><div class="question">متى تم إعلان توحيد المملكة؟</div><div class="answer">أعلن الملك عبدالعزيز توحيد البلاد باسم المملكة العربية السعودية في 21 جمادى الأولى 1351هـ، الموافق 23 سبتمبر 1932م.</div></div>
+    <div class="note-box">للحفظ للاختبار: بدأ الملك عبدالعزيز باسترداد الرياض، ثم ضم مناطق نجد والقصيم والأحساء وعسير وحائل والحجاز وجازان، حتى أعلن توحيد المملكة عام 1351هـ.</div>
+    </div>
+    </section>
+    
+    <section class="section-card">
+        <div class="section-header">
+            <h2 class="section-title">اختر الإجابة الصحيحة: توحيد المملكة العربية السعودية</h2>
+            <div class="section-actions"><span class="badge">الفقرة 5</span><button class="btn btn-light toggle-btn" type="button">طي / فتح</button></div>
+        </div>
+        <div class="section-body"><div class="qa-item"><div class="question">س١/ في أي عام هجري تمكن الملك عبدالعزيز بن عبدالرحمن آل سعود من استرداد الرياض وإعادة تأسيس الدولة السعودية الثالثة؟</div><ul class="options-list"><li class="option">أ) 1315 هـ</li><li class="option correct">ب) 1319 هـ ✓</li><li class="option">ج) 1322 هـ</li><li class="option">د) 1331 هـ</li></ul></div><div class="qa-item"><div class="question">س٢/ ما هي المعركة الفاصلة التي دارت رحاها في منطقة القصيم عام 1322 هـ وأدت إلى تثبيت النفوذ السعودي فيها؟</div><ul class="options-list"><li class="option">أ) معركة تربة</li><li class="option">ب) معركة كنزان</li><li class="option correct">ج) معركة الشنانة ✓</li><li class="option">د) معركة السبلة</li></ul></div><div class="qa-item"><div class="question">س٣/ في أي عام تمكن الملك عبدالعزيز من ضم إمارة الأحساء وطرد الحامية العثمانية منها؟</div><ul class="options-list"><li class="option correct">أ) 1331 هـ ✓</li><li class="option">ب) 1334 هـ</li><li class="option">ج) 1340 هـ</li><li class="option">د) 1343 هـ</li></ul></div><div class="qa-item"><div class="question">س٤/ ما هي الإمارة التي انتهى حكم آل رشيد فيها بضمها إلى الدولة السعودية عام 1341 هـ؟</div><ul class="options-list"><li class="option">أ) إمارة عسير</li><li class="option correct">ب) إمارة جبل شمر ✓</li><li class="option">ج) إمارة نجران</li><li class="option">د) إمارة البحرين</li></ul></div><div class="qa-item"><div class="question">س٥/ ما هو الحدث الذي مهد لدخول مكة المكرمة وضم منطقة الحجاز عام 1343 هـ - 1344 هـ؟</div><ul class="options-list"><li class="option correct">أ) معركة تربة ✓</li><li class="option">ب) معركة السبلة</li><li class="option">ج) معركة البكيرية</li><li class="option">د) معاهدة الطائف</li></ul></div><div class="qa-item"><div class="question">س٦/ في أي عام تم إعلان توحيد البلاد رسمياً تحت اسم (المملكة العربية السعودية)؟</div><ul class="options-list"><li class="option">أ) 1344 هـ</li><li class="option correct">ب) 1351 هـ ✓</li><li class="option">ج) 1353 هـ</li><li class="option">د) 1360 هـ</li></ul></div><div class="qa-item"><div class="question">س٧/ ما هي المعاهدة التي أبرمت عام 1353 هـ (1934 م) وأنهت النزاع الحدودي بين المملكة العربية السعودية واليمن؟</div><ul class="options-list"><li class="option">أ) معاهدة جدة</li><li class="option">ب) معاهدة العقير</li><li class="option correct">ج) معاهدة الطائف ✓</li><li class="option">د) معاهدة دارين</li></ul></div><div class="qa-item"><div class="question">س٨/ كيف تعامل الملك عبدالعزيز مع الجوانب الإدارية بعد استكمال توحيد المناطق المختلفة في الدولة؟</div><ul class="options-list"><li class="option">أ) الإبقاء على النظم القديمة دون تغيير</li><li class="option correct">ب) تأسيس الإدارات والوزارات المنظمة ✓</li><li class="option">ج) إلغاء جميع الدواوين والأنظمة</li><li class="option">د) اعتماد الإدارة العسكرية فقط</li></ul></div><div class="qa-item"><div class="question">س٩/ ما هو الأسلوب السياسي والعسكري الغالب الذي اتبعه الملك عبدالعزيز في توحيد وتأسيس المملكة؟</div><ul class="options-list"><li class="option">أ) الاعتماد على التحالفات الخارجية فقط</li><li class="option correct">ب) الجمع بين الحكمة السياسية، القوة العسكرية، وتطبيق الشريعة الإسلامية ✓</li><li class="option">ج) استخدام القوة العسكرية فقط دون تفاوض</li><li class="option">د) التركيز على الجوانب الاقتصادية وإهمال الجوانب الأمنية</li></ul></div></div>
+    </section>
+    
+    <section class="section-card">
+        <div class="section-header">
+            <h2 class="section-title">مواصفات العلم السعودي وأسس المملكة العربية السعودية</h2>
+            <div class="section-actions"><span class="badge">الفقرة 4</span><button class="btn btn-light toggle-btn" type="button">طي / فتح</button></div>
+        </div>
+        <div class="section-body">
+    <div class="qa-item"><div class="question">س/ ما هي مواصفات العلم السعودي؟</div><div class="answer">لونه أخضر، مستطيل الشكل، عرضه يساوي ثلثي طوله، تتوسطه كلمة التوحيد (لا إله إلا الله محمد رسول الله) بالخط العربي الثلث الأبيض، وتحتها سيف مسلول تتجه قبضته نحو السارية، ولا يُنكّس أبداً لاحتوائه على كلمة التوحيد.</div></div>
+    <div class="qa-item"><div class="question">س/ تقوم المملكة العربية السعودية على عدة أسس، اذكرها.</div><div class="answer">1. الأساس الديني (العقيدة الإسلامية): المملكة دولة عربية إسلامية ذات سيادة تامة، دينها الإسلام، ودستورها كتاب الله تعالى وسنة رسوله ﷺ.
+2. الأساس السياسي (نظام الحكم): الحكم فيها ملكي، ويكون في أبناء الملك المؤسس عبدالعزيز بن عبدالرحمن الفيصل آل سعود وأبناء الأبناء، ويقوم على العدل والشورى والمساواة وفق الشريعة الإسلامية.
+3. الأساس الاجتماعي (الأسرة والوحدة): تقوم الأسرة على أساس الدين والخلق وحب الوطن، وتحرص الدولة على تعزيز أواصر الأسرة، وتماسك المجتمع، ومنع كل ما يؤدي للفرقة والفتنة.
+4. الأساس التاريخي والثقافي: الاعتزاز بالإرث التاريخي والحضاري الممتد منذ تأسيس الدولة السعودية الأولى، والحفاظ على التراث العربي والإسلامي، وخدمة الحرمين الشريفين ورعايتهما.
+5. الأساس الاقتصادي: جميع الثروات التي أودعها الله في باطن الأرض أو في ظاهرها أو في المياه الإقليمية ملك للدولة، وتوجه لتنمية الوطن ورفاهية المواطن وحماية الملكية الخاصة.</div></div>
+    <span class="signature">ناصر عبيد الدوسري</span>
+    </div>
+    </section>
+    
+    <section class="section-card">
+        <div class="section-header">
+            <h2 class="section-title">أسئلة إضافية: عمارة الحرمين والوحدات الدراسية</h2>
+            <div class="section-actions"><span class="badge">الفقرة 3</span><button class="btn btn-light toggle-btn" type="button">طي / فتح</button></div>
+        </div>
+        <div class="section-body">
+    <div class="qa-item"><div class="question">س١/ اذكر ثلاثة أمثلة بارزة لجهود المملكة في عمارة الحرمين الشريفين وتوسعتهما.</div><div class="answer">• في عهد الملك عبدالعزيز آل سعود: بدأت أعمال ترميم وصيانة الحرمين الشريفين، ومن أبرزها ترميم المسجد الحرام وإصلاح مرافقه.
+• في عهد الملك فهد بن عبدالعزيز: نُفذت توسعة كبيرة للمسجد الحرام، شملت إضافة مساحات جديدة للمصلين وتطوير المرافق والخدمات.
+• في عهد الملك عبدالله بن عبدالعزيز: بدأت التوسعة السعودية الثالثة للمسجد الحرام، بهدف زيادة الطاقة الاستيعابية وتسهيل أداء المناسك.</div></div>
+    <div class="qa-item"><div class="question">س٢/ تكلم عن الوحدات التي درستها من الوحدة الأولى إلى الخامسة بما لا يقل عن خمسة أسطر.</div><div class="answer">تعلمت في الوحدة الأولى عن تاريخ المملكة العربية السعودية.
+وفي الوحدة الثانية تعرفت على تأسيس الدولة السعودية ومراحل تطورها.
+وفي الوحدة الثالثة درست جهود ملوك المملكة وإنجازاتهم.
+وفي الوحدة الرابعة تعلمت عن تطور المملكة في مجالات مختلفة.
+وفي الوحدة الخامسة تعرفت على جهود المملكة في خدمة الحرمين الشريفين.</div></div>
+    </div>
+    </section>
+    
+    <section class="section-card">
+        <div class="section-header">
+            <h2 class="section-title">التوسعات السعودية ومحاور المنهج</h2>
+            <div class="section-actions"><span class="badge">الفقرة 2</span><button class="btn btn-light toggle-btn" type="button">طي / فتح</button></div>
+        </div>
+        <div class="section-body">
+    <div class="qa-item"><div class="question">التوسعات السعودية للحرمين الشريفين</div><div class="answer">• التوسعة السعودية الأولى للمسجد الحرام: نُفذت في عهد الملك عبدالعزيز، واستكملت في عهد الملك سعود والملك فيصل والملك خالد.
+• التوسعة السعودية الثانية للمسجد الحرام والمسجد النبوي: بدأت في عهد الملك فهد بن عبدالعزيز، وشملت توسعات كبيرة ومرافق لخدمة الحجاج والمعتمرين.
+• مشروع التوسعة السعودية الثالثة: انطلق في عهد الملك عبدالله بن عبدالعزيز، واستمر العمل فيه في عهد الملك سلمان بن عبدالعزيز.</div></div>
+    <div class="qa-item"><div class="question">١- علم التاريخ ومفهومه ومصادره</div><div class="answer">هو العلم الذي يدرس أحداث الماضي للإنسان وتطور المجتمعات بالاستناد إلى الأدلة والبراهين. وتنقسم مصادره إلى مصادر أولية (كالآثار والنقوش والوثائق) ومصادر ثانوية (كالكتب والمراجع التاريخية).</div></div>
+    <div class="qa-item"><div class="question">٢- المملكة العربية السعودية والعمق الحضاري (مواقعها وآثارها وتاريخها)</div><div class="answer">تمتلك المملكة إرثاً حضارياً وتاريخياً عريقاً لوقوعها في قلب العالم القديم، وتضم مواقع أثرية بارزة مسجلة عالمياً مثل الحجر (مدائن صالح)، والدرعية التاريخية، وجدة التاريخية، والفاو.</div></div>
+    <div class="qa-item"><div class="question">٣- الدولة السعودية الأولى (تأسيسها ومؤسسها الإمام محمد بن سعود)</div><div class="answer">تأسست عام 1139هـ (1727م) على يد الإمام محمد بن سعود كأول إمام لها، واتخذت من الدرعية عاصمة لها، ونجحت في توحيد أجزاء واسعة من شبه الجزيرة العربية وتطبيق الشريعة الإسلامية.</div></div>
+    <div class="qa-item"><div class="question">٤- الدولة السعودية الثانية (تاريخها ومؤسسها الإمام تركي بن عبدالله)</div><div class="answer">تأسست عام 1240هـ (1824م) على يد الإمام تركي بن عبدالله بن محمد آل سعود، واتخذت من الرياض عاصمة لها، واستمرت في نشر الأمن والاستقرار ومواصلة مسيرة الدولة السعودية الأولى.</div></div>
+    <div class="qa-item"><div class="question">٥- المملكة العربية السعودية (تأسيسها وتوحيدها وجهودها في الحرمين الشريفين)</div><div class="answer">وُحدت البلاد على يد الملك عبدالعزيز بن عبدالرحمن آل سعود رحمه الله وأُعلن قيام المملكة عام 1351هـ، وواصل ملوك المملكة من بعده تطوير البلاد وتوسعة الحرمين الشريفين وتقديم أفضل الخدمات للحجاج والمعتمرين.</div></div>
+    </div>
+    </section>
+    
+    <section class="section-card">
+        <div class="section-header">
+            <h2 class="section-title">أسئلة مراجعة الوحدة الخامسة: التاريخ الوطني (المملكة العربية السعودية)</h2>
+            <div class="section-actions"><span class="badge">الفقرة 1 (الأقدم)</span><button class="btn btn-light toggle-btn" type="button">طي / فتح</button></div>
+        </div>
+        <div class="section-body">
+    <div class="qa-item"><div class="question">س1/ من هو مؤسس الدولة السعودية الأولى، وما هي عاصمتها التاريخية؟</div><div class="answer">ج/ الإمام محمد بن سعود، وعاصمتها الدرعية.</div></div>
+    <div class="qa-item"><div class="question">س2/ من هو الملك الذي وحّد البلاد وأطلق عليها اسم المملكة العربية السعودية، وفي أي عام؟</div><div class="answer">ج/ الملك عبدالعزيز بن عبدالرحمن آل سعود، عام 1351هـ الموافق 1932م.</div></div>
+    <div class="qa-item"><div class="question">س3/ ما هو الدستور والمنهج الأساسي الذي قامت عليه المملكة منذ تأسيسها؟</div><div class="answer">ج/ القرآن الكريم والسنة النبوية الشريفة.</div></div>
+    <div class="qa-item"><div class="question">س4/ اذكر اثنين من أهم الأسس والمبادئ التي ساهمت في استقرار المملكة وتطورها.</div><div class="answer">ج/ العدل والمساواة، وتحقيق الأمن والاستقرار.</div></div>
+    <div class="qa-item"><div class="question">س5/ رتب ملوك المملكة العربية السعودية من بعد الملك عبدالعزيز وحتى عهد الملك سلمان.</div><div class="answer">ج/
+1. الملك سعود.
+2. الملك فيصل.
+3. الملك خالد.
+4. الملك فهد.
+5. الملك عبدالله.
+6. الملك سلمان.</div></div>
+    <div class="qa-item"><div class="question">س6/ ما أبرز جهود حكومة المملكة في توسعة وعمارة الحرمين الشريفين؟</div><div class="answer">ج/ توسعة المسجد الحرام والمسجد النبوي، وزيادة الطاقة الاستيعابية، وتطوير المرافق والخدمات لخدمة المصلين والحجاج والمعتمرين.</div></div>
+    <div class="qa-item"><div class="question">س7/ كيف تخدم المملكة ضيوف الرحمن لتسهيل أداء مناسكهم؟</div><div class="answer">ج/ من خلال توفير وسائل النقل، والخدمات الصحية والأمنية، وتنظيم الحشود، وتطوير المشاعر المقدسة لتسهيل أداء الحج والعمرة بأمن وراحة.</div></div>
+    </div>
+    </section>
+</main>
+<div class="toast" id="toast"></div>
+<footer>صفحة أسئلة التاريخ — نسخة ثابتة للعرض والمشاركة</footer>
+<script>
+document.querySelectorAll('.toggle-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+        var body = btn.closest('.section-card').querySelector('.section-body');
+        body.classList.toggle('collapsed');
+    });
+});
+function showToast(msg) {
+    var el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    setTimeout(function() { el.classList.remove('show'); }, 2200);
+}
+document.getElementById('shareBtn').addEventListener('click', async function() {
+    var url = window.location.href;
+    var isWebLink = /^https?:\/\//i.test(url);
+
+    if (!isWebLink) {
+        showToast('الملف مفتوح محلياً؛ ارفعه على استضافة مجانية ثم شارك الرابط');
+        return;
+    }
+
+    if (navigator.share) {
+        try {
+            await navigator.share({ title: document.title, url: url });
+            return;
+        } catch (e) {
+            if (e && e.name === 'AbortError') return;
+        }
+    }
+
+    try {
+        await navigator.clipboard.writeText(url);
+        showToast('تم نسخ رابط الموقع فقط');
+    } catch (e) {
+        showToast('انسخ رابط الموقع من شريط العنوان');
+    }
+});
+</script>
+</body>
+</html>
